@@ -25,3 +25,11 @@ Archivos:
 3. Solo existen esas dos plazas: nadie más puede ver ni tocar los datos.
 
 En el iPhone: abre la web en Safari > Compartir > **Añadir a pantalla de inicio** y queda como una app.
+
+## Actualizar la app
+Si una versión nueva necesita cambios en la base de datos, basta con volver a ejecutar `schema.sql` entero en Supabase (SQL Editor > Run). No borra nada.
+
+## Saldo
+- **Saldar a 0**: apunta el Bizum por lo que se debe y el saldo queda a 0. **Deshacer** lo vuelve a dejar como estaba.
+- **Otro importe**: para pagos parciales.
+- **Empezar de cero**: pone el saldo a 0 sin apuntar ningún pago (si lo arreglasteis por otro lado). También se puede deshacer. Los gastos y las gráficas no cambian.

@@ -1,5 +1,6 @@
 -- Gastos de casa · Iván y Alicia
 -- Pega TODO este archivo en Supabase > SQL Editor > New query y pulsa "Run".
+-- Se puede ejecutar más de una vez sin perder datos (por ejemplo, al actualizar la app).
 
 -- 1. Quién es quién (solo dos plazas: ivan y alicia)
 create table if not exists public.miembros (
@@ -58,11 +59,19 @@ create table if not exists public.presupuesto (
   editado timestamptz not null default now()
 );
 
+-- 4b. Ajustes compartidos (p. ej. el punto desde el que se cuenta el saldo al "Empezar de cero")
+create table if not exists public.ajustes (
+  clave text primary key,
+  valor jsonb,
+  editado timestamptz not null default now()
+);
+
 -- 5. Seguridad: solo vosotros dos veis y tocáis los datos
 alter table public.miembros enable row level security;
 alter table public.gastos enable row level security;
 alter table public.fijos enable row level security;
 alter table public.presupuesto enable row level security;
+alter table public.ajustes enable row level security;
 
 drop policy if exists "ver miembros" on public.miembros;
 create policy "ver miembros" on public.miembros for select to authenticated
@@ -84,9 +93,14 @@ drop policy if exists "presupuesto de la casa" on public.presupuesto;
 create policy "presupuesto de la casa" on public.presupuesto for all to authenticated
   using (public.es_miembro()) with check (public.es_miembro());
 
+drop policy if exists "ajustes de la casa" on public.ajustes;
+create policy "ajustes de la casa" on public.ajustes for all to authenticated
+  using (public.es_miembro()) with check (public.es_miembro());
+
 -- 6. Tiempo real: lo que apunta uno le aparece al otro al momento
 do $$ begin
   begin alter publication supabase_realtime add table public.gastos; exception when duplicate_object then null; end;
   begin alter publication supabase_realtime add table public.fijos; exception when duplicate_object then null; end;
   begin alter publication supabase_realtime add table public.presupuesto; exception when duplicate_object then null; end;
+  begin alter publication supabase_realtime add table public.ajustes; exception when duplicate_object then null; end;
 end $$;
