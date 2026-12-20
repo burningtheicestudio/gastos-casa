@@ -23,7 +23,7 @@ grant execute on function public.plazas_ocupadas() to authenticated;
 -- 2. Movimientos: gastos, pagos entre vosotros (saldar) y aportaciones al bote
 create table if not exists public.gastos (
   id uuid primary key default gen_random_uuid(),
-  tipo text not null default 'gasto' check (tipo in ('gasto','pago','aporte')),
+  tipo text not null default 'gasto',
   concepto text not null,
   importe numeric(10,2) not null check (importe > 0),
   fecha date not null default current_date,
@@ -39,6 +39,10 @@ create table if not exists public.gastos (
   editado timestamptz
 );
 create index if not exists gastos_fecha_idx on public.gastos (fecha desc);
+
+-- 2b. Permitir movimientos de ahorro (versión 3 de la app)
+alter table public.gastos drop constraint if exists gastos_tipo_check;
+alter table public.gastos add constraint gastos_tipo_check check (tipo in ('gasto','pago','aporte','ahorro'));
 
 -- 3. Gastos fijos que se repiten cada mes
 create table if not exists public.fijos (

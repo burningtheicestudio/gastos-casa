@@ -158,6 +158,21 @@ dialog::backdrop{background:rgb(10 10 10/.45)}
 .stat2 div{background:var(--paper);padding:14px}
 .stat2 b{display:block;font-size:clamp(20px,3.4vw,26px);font-weight:600;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
 .stat2 .mono{display:block;font-size:12px}
+.aho{display:grid;gap:16px}
+.aho .amt{font-size:clamp(40px,8vw,60px);font-weight:600;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.aho .amt small{font-size:.4em;color:var(--grey);font-weight:500;letter-spacing:-.01em}
+.months{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.months::-webkit-scrollbar{display:none}
+.months button{flex:none;min-width:74px;min-height:64px;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:8px 10px;text-align:start;display:grid;gap:2px}
+.months button b{font-weight:600;font-variant-numeric:tabular-nums;font-size:15px}
+.months button span{font-family:var(--mono);font-size:11px;color:var(--grey);text-transform:uppercase}
+.months button.ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.months button.ok span{color:light-dark(#9a9990,#6f6e69)}
+.months button.due{border-color:var(--red)}.months button.due span{color:var(--red)}
+.status{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+.status b{font-weight:600;font-size:17px}
+.prox{display:grid;gap:4px;border-top:1px solid #ffffff22;padding-top:10px;font-size:14px;color:light-dark(#9a9990,#6f6e69)}
+.prox div{display:flex;justify-content:space-between;gap:10px}
 .up{color:var(--red)!important}.down{color:var(--green)!important}
 </style>
 </head>
@@ -231,7 +246,32 @@ dialog::backdrop{background:rgb(10 10 10/.45)}
   </section>
 
   <section class="sec">
-   <div class="lab"><span>(02)</span><span>Entre vosotros</span></div>
+   <div class="lab"><span>(02)</span><span id="ahoLab">Ahorro</span></div>
+   <div class="card aho" id="ahoSetup" hidden>
+    <h2>¿Cuánto queréis<span> ahorrar al mes?</span></h2>
+    <p style="color:var(--grey)">Al acabar cada mes lo pasáis a la cuenta de ahorro y lo marcáis aquí. Así sabéis qué está ahorrado de verdad.</p>
+    <div class="row2">
+     <div><label for="ahoIniMes">Al mes (€)</label><input id="ahoIniMes" inputmode="decimal" placeholder="300"></div>
+     <div><label for="ahoIniMeta">Meta total (€, opcional)</label><input id="ahoIniMeta" inputmode="decimal" placeholder="5000"></div>
+    </div>
+    <button class="btn" id="bAhoIni">Empezar a ahorrar</button>
+   </div>
+   <div class="card aho" id="ahoCard" hidden>
+    <div class="mono" id="ahoSub">Ahorrado</div>
+    <div class="amt" id="ahoTot">0 €</div>
+    <div id="ahoMetaBox"><div class="prog" style="margin:4px 0 8px"><i id="ahoBar"></i></div><div class="mono" id="ahoMetaTxt"></div></div>
+    <div class="status">
+     <div><span class="mono" id="ahoMesLab">Este mes</span><br><b id="ahoMesTxt"></b></div>
+     <div class="acts" id="ahoActs"><button class="btn" id="bAhoOk">Marcar transferido</button><button class="btn o" id="bAhoOtro">Otro importe</button></div>
+     <div class="acts" id="ahoDone" hidden><button class="ghost" id="bAhoUndo">Deshacer</button></div>
+    </div>
+    <div class="mono" id="ahoHint"></div>
+    <div class="months" id="ahoMonths"></div>
+   </div>
+  </section>
+
+  <section class="sec">
+   <div class="lab"><span>(03)</span><span>Entre vosotros</span></div>
    <div class="grid2">
     <div class="card k bal" id="balCard">
      <div class="mono" id="balLab">Saldo</div>
@@ -241,6 +281,7 @@ dialog::backdrop{background:rgb(10 10 10/.45)}
       <button class="btn o" id="bParcial">Otro importe</button>
      </div>
      <div class="undo" id="undoBox" hidden><span id="undoTxt"></span><button class="ghost" id="bUndo">Deshacer</button></div>
+     <div class="prox" id="proxBox" hidden></div>
      <div class="undo" id="limpBox"><span>¿Lo arreglasteis por otro lado?</span><button class="ghost" id="bLimpiar">Empezar de cero</button></div>
     </div>
     <div class="card bal">
@@ -252,7 +293,7 @@ dialog::backdrop{background:rgb(10 10 10/.45)}
   </section>
 
   <section class="sec" id="fijosSec" hidden>
-   <div class="lab"><span>(03)</span><span>Fijos pendientes</span></div>
+   <div class="lab"><span>(04)</span><span>Fijos pendientes</span></div>
    <div class="card g" style="display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap">
     <div><h3 id="fijosTit"></h3><div class="mono" id="fijosSub" style="margin-top:4px"></div></div>
     <button class="btn" id="bFijos">Apuntar fijos</button>
@@ -260,7 +301,7 @@ dialog::backdrop{background:rgb(10 10 10/.45)}
   </section>
 
   <section class="sec">
-   <div class="lab"><span id="labUlt">(03)</span><a href="#movimientos" style="color:inherit">Ver todos ↗</a></div>
+   <div class="lab"><span id="labUlt">(04)</span><a href="#movimientos" style="color:inherit">Ver todos ↗</a></div>
    <h2>Últimos movimientos<span>.</span></h2>
    <div class="mvlist" id="ultimos"></div>
   </section>
@@ -336,12 +377,21 @@ dialog::backdrop{background:rgb(10 10 10/.45)}
    <div id="pres"></div>
   </section>
   <section class="sec">
-   <div class="lab"><span>(02)</span><span>Gastos fijos</span></div>
+   <div class="lab"><span>(02)</span><span>Ahorro</span></div>
+   <div class="row2">
+    <div><label for="ahoMes">Ahorro al mes (€)</label><input id="ahoMes" inputmode="decimal" placeholder="0"></div>
+    <div><label for="ahoMeta">Meta total (€)</label><input id="ahoMeta" inputmode="decimal" placeholder="Sin meta"></div>
+   </div>
+   <div><label for="ahoNom">Para qué es</label><input id="ahoNom" maxlength="40" placeholder="Colchón, viaje, piso…"></div>
+   <p class="mono">Si cambiáis la cantidad, los meses ya marcados no cambian.</p>
+  </section>
+  <section class="sec">
+   <div class="lab"><span>(03)</span><span>Gastos fijos</span></div>
    <div id="fijos"></div>
    <p class="mono">Para añadir uno, marca «Repetir cada mes» al apuntar el gasto.</p>
   </section>
   <section class="sec">
-   <div class="lab"><span>(03)</span><span>Datos y cuenta</span></div>
+   <div class="lab"><span>(04)</span><span>Datos y cuenta</span></div>
    <div class="acts"><button class="btn o grow" id="bCsv">Descargar CSV</button><button class="btn o grow" id="bCopiar">Copiar CSV</button></div>
    <p class="mono" id="cuenta"></p>
    <div class="acts"><button class="btn" id="bSalir">Cerrar sesión</button></div>
@@ -442,12 +492,13 @@ const pct=(a,b)=>b?Math.round((a-b)/b*100):null;
 const kfmt=v=>v>=1000?(v/1000).toLocaleString('es-ES',{maximumFractionDigits:1})+'k':String(Math.round(v));
 
 /* ---------- estado ---------- */
-const S={gastos:[],fijos:[],pres:{},miembros:[],me:null,user:null,corte:null};
+const S={gastos:[],fijos:[],pres:{},miembros:[],me:null,user:null,corte:null,aho:null};
 let cur=addM(new Date(),0);
 const mk=()=>mkOf(cur);
 const isG=g=>g.tipo==='gasto';
 const norm=g=>({...g,importe:Number(g.importe),pct_ivan:Number(g.pct_ivan??50)});
-const counts=g=>!S.corte||ts(g.creado)>ts(S.corte.desde);
+const counts=g=>g.fecha<=today()&&(!S.corte||ts(g.creado)>ts(S.corte.desde));
+const futuro=g=>g.fecha>today();
 
 /* ---------- datos: se aplica al instante y se guarda detrás ---------- */
 let sb=null;const pending=new Map();
@@ -458,7 +509,7 @@ const api={
   const[g,f,p,m,a]=await Promise.all([sb.from('gastos').select('*').order('fecha',{ascending:false}).limit(20000),sb.from('fijos').select('*'),sb.from('presupuesto').select('*'),sb.from('miembros').select('*'),sb.from('ajustes').select('*')]);
   if(g.error){toast('No se pudieron cargar los gastos');return false}
   S.gastos=g.data.map(norm);S.fijos=(f.data||[]).map(norm);S.pres=Object.fromEntries((p.data||[]).map(r=>[r.categoria,Number(r.importe)]));S.miembros=m.data||[];
-  S.corte=(a.data||[]).find(r=>r.clave==='corte')?.valor||null;
+  S.corte=(a.data||[]).find(r=>r.clave==='corte')?.valor||null;S.aho=(a.data||[]).find(r=>r.clave==='ahorro')?.valor||null;
   for(const{t,id,row}of pending.values())applyLocal(t,id,row);
   return true;
  },
@@ -487,11 +538,12 @@ const api={
   const{error}=await sb.from('presupuesto').upsert(Object.entries(cats).map(([categoria,importe])=>({categoria,importe,editado:new Date().toISOString()})));
   if(error){S.pres=old;render();toast('No se pudo guardar el presupuesto');return false}return true;
  },
- async corte(v){
-  const old=S.corte;S.corte=v;render();
+ async corte(v){return api.ajuste('corte','corte',v)},
+ async ajuste(clave,k,v){
+  const old=S[k];S[k]=v;render();
   if(DEMO)return true;
-  const{error}=await sb.from('ajustes').upsert({clave:'corte',valor:v,editado:new Date().toISOString()});
-  if(error){S.corte=old;render();toast(/ajustes/.test(error.message)?'Falta actualizar la base de datos: ejecuta otra vez schema.sql en Supabase':'No se pudo guardar');return false}return true;
+  const{error}=await sb.from('ajustes').upsert({clave,valor:v,editado:new Date().toISOString()});
+  if(error){S[k]=old;render();toast(/ajustes/.test(error.message)?'Falta actualizar la base de datos: ejecuta otra vez schema.sql en Supabase':'No se pudo guardar');return false}return true;
  }
 };
 
@@ -500,11 +552,14 @@ function nets(){const n={ivan:0,alicia:0};
  for(const g of S.gastos){if(!counts(g))continue;
   if(g.tipo==='pago'){n[g.de]+=g.importe;n[g.a]-=g.importe;continue}
   if(g.tipo==='aporte'){n[g.de]+=g.importe;continue}
+  if(!isG(g))continue;
   if(g.pagador==='ivan'||g.pagador==='alicia')n[g.pagador]+=g.importe;
   n.ivan-=g.importe*g.pct_ivan/100;n.alicia-=g.importe*(100-g.pct_ivan)/100}
  return n}
 const deuda=()=>{const n=nets();return r2((n.ivan-n.alicia)/2)}; // >0: Alicia debe a Iván
-const bote=()=>r2(S.gastos.reduce((s,g)=>s+(g.tipo==='aporte'?g.importe:isG(g)&&g.pagador==='bote'?-g.importe:0),0));
+const bote=()=>r2(S.gastos.reduce((s,g)=>s+(g.tipo==='aporte'&&!futuro(g)?g.importe:isG(g)&&g.pagador==='bote'&&!futuro(g)?-g.importe:0),0));
+const ahoDe=m=>S.gastos.filter(g=>g.tipo==='ahorro'&&g.nota===m);
+const ahoTot=()=>r2(S.gastos.reduce((s,g)=>s+(g.tipo==='ahorro'?g.importe:0),0));
 const memo=new Map();
 function stats(m){if(memo.has(m))return memo.get(m);
  const gm=S.gastos.filter(g=>isG(g)&&g.fecha.startsWith(m));
@@ -528,10 +583,11 @@ $('toastUndo').onclick=()=>{$('toast').style.display='none';undoFn&&undoFn()};
 function mvHTML(g,fecha){
  const d=parseD(g.fecha),fd=fecha?' · '+d.getDate()+' '+mShort(d):'';
  if(g.tipo==='pago')return`<button class="mv sys" data-id="${esc(g.id)}"><span class="t"><i style="background:var(--grey)"></i>${esc(P[g.de]?.n)} → ${esc(P[g.a]?.n)}</span><span class="m">${esc(('Saldo'+(counts(g)?'':' · antes de empezar de cero')+fd).toUpperCase())}</span><span class="v">${money(g.importe)}</span></button>`;
+ if(g.tipo==='ahorro')return`<button class="mv sys" data-id="${esc(g.id)}"><span class="t"><i style="background:var(--green)"></i>Ahorro de ${esc(mesName(parseD(g.nota+'-01'),{month:'long'}).toLowerCase())}</span><span class="m">${esc(('Transferido a ahorro'+fd).toUpperCase())}</span><span class="v">${money(g.importe)}</span></button>`;
  if(g.tipo==='aporte')return`<button class="mv sys" data-id="${esc(g.id)}"><span class="t"><i style="background:var(--bo)"></i>${esc(P[g.de]?.n)} aporta al bote</span><span class="m">${esc(('Aportación'+fd).toUpperCase())}</span><span class="v">${money(g.importe)}</span></button>`;
  const p=g.pct_ivan,G=grp(g.categoria);
  const rep=g.pagador==='bote'?'del bote':`${P[g.pagador]?.n||'?'} · ${p===50?'a medias':p===100?'solo Iván':p===0?'solo Alicia':p+'/'+(100-p)}`;
- return`<button class="mv" data-id="${esc(g.id)}"><span class="t"><i style="background:${G.c}"></i>${esc(g.concepto)}</span><span class="m">${esc((g.categoria+' · '+rep+(g.fijo_id?' · fijo':'')+fd).toUpperCase())}</span><span class="v">${money(g.importe)}${g.pagador!=='bote'&&p!==50?`<small>Iván ${money(g.importe*p/100)}</small>`:''}</span></button>`;
+ return`<button class="mv" data-id="${esc(g.id)}"><span class="t"><i style="background:${G.c}"></i>${esc(g.concepto)}</span><span class="m">${esc((g.categoria+' · '+rep+(g.fijo_id?' · fijo':'')+(futuro(g)?' · programado':'')+fd).toUpperCase())}</span><span class="v">${money(g.importe)}${g.pagador!=='bote'&&p!==50?`<small>Iván ${money(g.importe*p/100)}</small>`:''}</span></button>`;
 }
 
 /* ---------- render ---------- */
@@ -562,28 +618,66 @@ function rInicio(m,isCur){
  $('balActs').hidden=zero;$('limpBox').hidden=zero;
  // deshacer lo último que puso el saldo a 0 (un saldo o una limpieza)
  const lastPago=S.gastos.filter(g=>g.tipo==='pago'&&counts(g)).sort((a,b)=>ts(b.creado)-ts(a.creado))[0];
- const lastAny=Math.max(0,...S.gastos.filter(g=>g.tipo!=='pago').map(g=>Math.max(ts(g.creado),ts(g.editado))));
+ const lastAny=Math.max(0,...S.gastos.filter(g=>g.tipo==='gasto'||g.tipo==='aporte').map(g=>Math.max(ts(g.creado),ts(g.editado))));
  const cTs=S.corte?ts(S.corte.desde):0,pTs=lastPago?ts(lastPago.creado):0;
  let undo=null;
  if(cTs&&cTs>=pTs&&cTs>=lastAny)undo={k:'corte',t:`Empezasteis de cero · se debían ${money(Math.abs(S.corte.deuda||0))}`};
  else if(lastPago&&pTs>=lastAny)undo={k:'pago',g:lastPago,t:`Saldado · ${P[lastPago.de].n} → ${P[lastPago.a].n} ${money(lastPago.importe)}`};
  $('undoBox').hidden=!undo;if(undo){$('undoTxt').textContent=undo.t;$('bUndo').onclick=()=>doUndo(undo)}
+ // programados: aún no cuentan en el saldo
+ const prox=S.gastos.filter(g=>isG(g)&&futuro(g)&&g.pagador!=='bote'&&(!S.corte||ts(g.creado)>ts(S.corte.desde))).sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,4);
+ $('proxBox').hidden=!prox.length;
+ $('proxBox').innerHTML='<span class="mono">PROGRAMADO · CONTARÁ ESE DÍA</span>'+prox.map(g=>{const dd=parseD(g.fecha),otro=g.pagador==='ivan'?'alicia':'ivan',parte=g.importe*(g.pagador==='ivan'?100-g.pct_ivan:g.pct_ivan)/100;return`<div><span>${esc(dd.getDate()+' '+mShort(dd))} · ${esc(g.concepto)}</span><span>${esc(P[otro].n)} deberá ${esc(money(parte))}</span></div>`}).join('');
+ rAhorro(m,isCur,s,pt);
  // bote
  const ap={ivan:0,alicia:0};for(const g of S.gastos)if(g.tipo==='aporte'&&g.fecha.startsWith(m))ap[g.de]+=g.importe;
  $('boteAmt').textContent=money(bote());
  $('boteSub').textContent=`ESTE MES · IVÁN ${money(ap.ivan)} · ALICIA ${money(ap.alicia)}`+(pt?` · TOCA ${money(pt/2)} C/U`:'');
  // fijos
  const ya=new Set(S.gastos.filter(g=>g.fecha.startsWith(m)&&g.fijo_id).map(g=>g.fijo_id)),pend=S.fijos.filter(f=>!ya.has(f.id));
- $('fijosSec').hidden=!pend.length;$('labUlt').textContent=pend.length?'(04)':'(03)';
+ $('fijosSec').hidden=!pend.length;$('labUlt').textContent=pend.length?'(05)':'(04)';
  $('fijosTit').textContent=`${pend.length} fijo${pend.length>1?'s':''} sin apuntar · ${money(pend.reduce((a,f)=>a+f.importe,0))}`;
  $('fijosSub').textContent=pend.map(f=>f.concepto.toUpperCase()).join(' · ');
  const ult=S.gastos.filter(g=>g.fecha.startsWith(m)).sort((a,b)=>b.fecha.localeCompare(a.fecha)||ts(b.creado)-ts(a.creado)).slice(0,6);
  $('ultimos').innerHTML=ult.length?ult.map(g=>mvHTML(g,1)).join(''):'<div class="empty">Nada apuntado este mes todavía.</div>';
 }
+function rAhorro(m,isCur,s,pt){
+ const A=S.aho;$('ahoSetup').hidden=!!A&&A.mensual>0;$('ahoCard').hidden=!(A&&A.mensual>0);
+ $('ahoLab').textContent=A?.nombre?'Ahorro · '+A.nombre:'Ahorro';
+ if(!(A&&A.mensual>0))return;
+ const tot=ahoTot(),meta=+A.meta||0,hecho=ahoDe(m),done=hecho.reduce((a,g)=>a+g.importe,0);
+ $('ahoTot').innerHTML=esc(money(tot)).replace(/,(\d\d)/,'<small>,$1</small>');
+ $('ahoSub').textContent=A.nombre?'Ahorrado para '+A.nombre.toLowerCase():'Ahorrado en total';
+ $('ahoMetaBox').hidden=!meta;
+ if(meta){const q=tot/meta*100;$('ahoBar').style.width=Math.min(100,q)+'%';$('ahoBar').className='';const falta=meta-tot,ms=falta>0?Math.ceil(falta/A.mensual):0;
+  $('ahoMetaTxt').textContent=falta>0?`${Math.round(q)}% DE ${m0(meta).toUpperCase()} · FALTAN ${m0(falta)} · ${ms} MES${ms>1?'ES':''} AL RITMO ACTUAL`:`¡META DE ${m0(meta)} CONSEGUIDA!`}
+ const mn=mesName(cur,{month:'long'}).toLowerCase(),last=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate(),future=m>mkOf(new Date());
+ $('ahoMesLab').textContent=(isCur?'Este mes':cap(mn)).toUpperCase()+' · OBJETIVO '+m0(A.mensual);
+ if(done){const t=hecho.sort((a,b)=>ts(b.creado)-ts(a.creado))[0],dd=parseD(t.fecha);$('ahoMesTxt').textContent=`✓ ${money(done)} transferidos el ${dd.getDate()} ${mShort(dd)}`}
+ else $('ahoMesTxt').textContent=future?`${money(A.mensual)} cuando acabe ${mn}`:isCur?`${money(A.mensual)} por transferir al acabar el mes`:`${money(A.mensual)} sin transferir`;
+ $('ahoActs').hidden=!!done||future;$('ahoDone').hidden=!done;
+ $('bAhoUndo').onclick=()=>{const gs=ahoDe(m);gs.forEach(g=>api.del('gastos',g.id));toast('Ahorro de '+mn+' desmarcado',()=>gs.forEach(g=>api.upsert('gastos',pick(g,GK))))};
+ const libre=pt?pt-s.tot:null;
+ $('ahoHint').textContent=done?'':isCur?(`QUEDAN ${last-new Date().getDate()} DÍAS DE MES`+(libre!=null?` · ${libre>=0?'OS SOBRAN '+m0(libre)+' DEL PRESUPUESTO':'OS HABÉIS PASADO '+m0(-libre)+' DEL PRESUPUESTO'}`:'')):'';
+ // meses desde que empezasteis
+ const start=parseD((A.desde||mkOf(new Date()))+'-01'),list=[];for(let d=addM(new Date(),0);d>=start&&list.length<12;d=addM(d,-1))list.push(d);
+ $('ahoMonths').innerHTML=list.map(d=>{const k=mkOf(d),v=ahoDe(k).reduce((a,g)=>a+g.importe,0),cur0=k===mkOf(new Date());
+  return`<button data-m="${k}" class="${v?'ok':cur0?'':'due'}" aria-label="${esc(mesName(d))}"><span>${esc(mShort(d)+(d.getMonth()===0?" '"+String(d.getFullYear()).slice(2):''))}</span><b>${v?esc(m0(v)):'—'}</b><span>${v?'✓ hecho':cur0?'en curso':'pendiente'}</span></button>`}).join('');
+}
+function marcarAhorro(m,imp){const A=S.aho,g={id:uuid(),tipo:'ahorro',concepto:'Ahorro '+m,importe:r2(imp??A.mensual),fecha:today(),nota:m,pct_ivan:50};
+ api.upsert('gastos',g);toast(`${money(g.importe)} ahorrados · ${mesName(parseD(m+'-01'),{month:'long'}).toLowerCase()}`,()=>api.del('gastos',g.id))}
+$('bAhoOk').onclick=()=>marcarAhorro(mk());
+$('bAhoOtro').onclick=()=>openMov('ahorro');
+$('ahoMonths').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.m;
+ if(ahoDe(k).length){cur=parseD(k+'-01');render();return}
+ if(k===mkOf(new Date())){marcarAhorro(k);return}
+ marcarAhorro(k)};
+$('bAhoIni').onclick=()=>{const v=num($('ahoIniMes').value),mt=num($('ahoIniMeta').value);if(!(v>0)){$('ahoIniMes').focus();return toast('Pon cuánto queréis ahorrar al mes')}
+ api.ajuste('ahorro','aho',{mensual:r2(v),meta:mt>0?r2(mt):0,nombre:'',desde:mkOf(new Date())});toast('Meta de ahorro creada')};
 function rMov(m){
  const all=S.gastos.filter(g=>g.fecha.startsWith(m));
  const used=[...new Set(all.filter(isG).map(g=>g.categoria))];
- const chips=[['','Todo'],...GROUPS.map(G=>['g:'+G.k,G.n]),...used.map(c=>[c,c]),['sys','Saldos y bote']];
+ const chips=[['','Todo'],...GROUPS.map(G=>['g:'+G.k,G.n]),...used.map(c=>[c,c]),['sys','Saldos, bote y ahorro']];
  $('chips').innerHTML=chips.map(([v,t])=>`<button data-v="${esc(v)}" aria-pressed="${fChip===v}">${esc(t)}</button>`).join('');
  const q=$('q').value.trim().toLowerCase(),fq=$('fQuien').value;
  const sh=all.filter(g=>(!fChip||(fChip==='sys'?!isG(g):fChip.startsWith('g:')?isG(g)&&grp(g.categoria).k===fChip.slice(2):g.categoria===fChip))&&(!fq||g.pagador===fq||(!isG(g)&&g.de===fq))&&(!q||(g.concepto||'').toLowerCase().includes(q)))
@@ -672,6 +766,7 @@ function rStats(m,isCur){
   ['Tendencia',tr==null?'—':(tr>0?'+':'')+tr+'%','últimos 3 meses vs los 3 anteriores'],
   ['Mes más caro',worst?money(worst[1].tot):'—',worst?mesName(worst[0]):''],
   ['Mes más barato',best?money(best[1].tot):'—',best?mesName(best[0]):''],
+  ['Ahorrado',money(ahoTot()),S.aho?.mensual?`${new Set(S.gastos.filter(g=>g.tipo==='ahorro').map(g=>g.nota)).size} mes(es) cumplido(s) · objetivo ${m0(S.aho.mensual)}/mes`:'sin meta de ahorro'],
   ['Fijos al mes',money(fij),`${S.fijos.length} gasto${S.fijos.length===1?'':'s'} fijo${S.fijos.length===1?'':'s'}`]];
  $('kpis').innerHTML=k.map(([t,v,n],i)=>`<div class="li"><span class="n">${pad(i+1)}</span><span>${esc(t)}<small>${esc(n.toUpperCase())}</small></span><b>${esc(v)}</b></div>`).join('');
  const av=media(6,cur);
@@ -697,6 +792,7 @@ function rAjustes(m,isCur){
  $('presHint').textContent=pt&&s.n?(s.tot<=pt?`${isCur?'LLEVÁIS':'FUERON'} ${money(s.tot)} · ${isCur?'QUEDAN':'SOBRARON'} ${money(pt-s.tot)}`:`${isCur?'LLEVÁIS':'FUERON'} ${money(s.tot)} · ${money(s.tot-pt)} POR ENCIMA`):'';
  $('bMedia').disabled=!av.ms;$('bMedia').textContent=av.ms?`Rellenar con vuestra media (${av.ms} mes${av.ms>1?'es':''})`:'Rellenar con vuestra media (cuando haya un mes cerrado)';
  $('fijos').innerHTML=S.fijos.length?[...S.fijos].sort((a,b)=>a.dia-b.dia).map(f=>`<div class="pl" style="grid-template-columns:minmax(0,1fr) auto auto"><div class="n">${esc(f.concepto)}<small>${esc(('Día '+f.dia+' · '+f.categoria+' · '+(f.pagador==='bote'?'del bote':'paga '+P[f.pagador].n)).toUpperCase())}</small></div><b>${money(f.importe)}</b><button class="ghost" data-fdel="${esc(f.id)}" aria-label="Quitar ${esc(f.concepto)}">Quitar</button></div>`).join('')+`<div class="ph"><span>Total fijos</span><span>${esc(money(S.fijos.reduce((a,f)=>a+f.importe,0)))} / mes</span></div>`:'<div class="empty">Aún no hay gastos fijos.</div>';
+ if(!document.activeElement?.closest?.('#pAjustes .row2,#ahoNom')){const A=S.aho||{};$('ahoMes').value=A.mensual?String(A.mensual).replace('.',','):'';$('ahoMeta').value=A.meta?String(A.meta).replace('.',','):'';$('ahoNom').value=A.nombre||''}
  $('cuenta').textContent=DEMO?'MODO DEMO · SIN CUENTA':`${(S.user?.email||'').toUpperCase()} · ${S.me?P[S.me].n.toUpperCase():''}`;
 }
 
@@ -745,7 +841,7 @@ $('fGasto').onsubmit=e=>{e.preventDefault();const imp=num($('gImporte').value);
  const wasEd=!!ed,before=ed?pick(ed,GK):null;$('dGasto').close();
  if(!wasEd&&$('gFijo').checked){const fid=uuid();row.fijo_id=fid;api.upsert('fijos',{id:fid,concepto:row.concepto,importe:row.importe,categoria:row.categoria,pagador:row.pagador,pct_ivan:row.pct_ivan,dia:parseD(row.fecha).getDate()})}
  api.upsert('gastos',row);
- toast(wasEd?'Guardado':'Apuntado · '+money(row.importe),wasEd?()=>api.upsert('gastos',before):()=>api.del('gastos',row.id))};
+ toast((wasEd?'Guardado':'Apuntado · '+money(row.importe))+(row.fecha>today()&&row.pagador!=='bote'?` · cuenta en el saldo el ${parseD(row.fecha).getDate()} ${mShort(parseD(row.fecha))}`:''),wasEd?()=>api.upsert('gastos',before):()=>api.del('gastos',row.id))};
 function borrar(g){api.del('gastos',g.id);toast('Borrado · '+(g.concepto||''),()=>api.upsert('gastos',pick(g,GK)))}
 $('gBorrar').onclick=()=>{const g=ed;$('dGasto').close();if(g)borrar(g)};
 document.addEventListener('click',e=>{const b=e.target.closest('.mv');if(!b)return;const g=S.gastos.find(x=>x.id===b.dataset.id);if(!g)return;if(isG(g))openGasto(g);else borrar(g)});
@@ -764,7 +860,8 @@ $('bLimpiar').onclick=()=>{const b=$('bLimpiar');
  const prev=S.corte,v={desde:new Date().toISOString(),deuda:deuda(),prev:prev||null};
  api.corte(v);toast('Saldo a 0 sin apuntar pago',()=>api.corte(prev||null))};
 function openMov(mode){mMode=mode;$('fMov').reset();
- if(mode==='saldar'){const d=deuda(),de=d>0?'alicia':'ivan',a=d>0?'ivan':'alicia';
+ if(mode==='ahorro'){$('mTit').textContent='Ahorro de '+mesName(cur,{month:'long'}).toLowerCase();$('mTxt').textContent='¿Cuánto habéis pasado a la cuenta de ahorro este mes?';$('mQuienBox').hidden=true;$('mImporte').value=String(S.aho?.mensual||'').replace('.',',');$('mNota').textContent='OBJETIVO '+money(S.aho?.mensual||0)}
+ else if(mode==='saldar'){const d=deuda(),de=d>0?'alicia':'ivan',a=d>0?'ivan':'alicia';
   $('mTit').textContent='Saldo parcial';$('mTxt').textContent=`¿Cuánto le ha pasado ${P[de].n} a ${P[a].n}? Se deben ${money(Math.abs(d))}.`;$('mQuienBox').hidden=true;$('mImporte').value='';$('mNota').textContent=''}
  else{mq=S.me||'ivan';seg('mQuien',mq);$('mTit').textContent='Aportar al bote';$('mTxt').textContent='Dinero que metéis en la cuenta común para los gastos del mes.';$('mQuienBox').hidden=false;
   const pt=presTot();$('mImporte').value=pt?String(r2(pt/2)).replace('.',','):'';$('mNota').textContent=pt?`SEGÚN EL PRESUPUESTO · ${money(pt/2)} CADA UNO`:'RELLENA EL PRESUPUESTO Y TE SUGERIRÉ CUÁNTO'}
@@ -774,6 +871,7 @@ $('bParcial').onclick=()=>openMov('saldar');$('bAportar').onclick=()=>openMov('a
 $('fMov').onsubmit=e=>{e.preventDefault();const imp=num($('mImporte').value);if(!(imp>0)){$('mImporte').focus();return}
  $('dMov').close();
  if(mMode==='saldar')return saldar(imp);
+ if(mMode==='ahorro')return marcarAhorro(mk(),imp);
  const g={id:uuid(),tipo:'aporte',de:mq,concepto:'Aportación al bote',importe:r2(imp),fecha:today(),pct_ivan:50};
  api.upsert('gastos',g);toast('Aportación apuntada',()=>api.del('gastos',g.id))};
 
@@ -786,6 +884,9 @@ $('fijos').onclick=e=>{const b=e.target.closest('[data-fdel]');if(!b)return;cons
 $('pres').addEventListener('change',e=>{const i=e.target.closest('input');if(!i)return;const v=num(i.value);api.pres({[i.dataset.c]:v>0?r2(v):0})});
 $('bMedia').onclick=()=>{const{out}=media(3),old={...S.pres},cats={};for(const c of CATS)cats[c]=out[c]?Math.ceil(out[c]/5)*5:0;
  api.pres(cats);toast('Presupuesto con vuestra media',()=>api.pres(Object.fromEntries(CATS.map(c=>[c,old[c]||0]))))};
+
+for(const id of['ahoMes','ahoMeta','ahoNom'])$(id).addEventListener('change',()=>{const v=num($('ahoMes').value),mt=num($('ahoMeta').value);
+ api.ajuste('ahorro','aho',{...(S.aho||{desde:mkOf(new Date())}),mensual:v>0?r2(v):0,meta:mt>0?r2(mt):0,nombre:$('ahoNom').value.trim()})});
 
 /* ---------- exportar ---------- */
 function csv(){const h=['fecha','tipo','concepto','categoria','grupo','importe','pagador','parte_ivan','parte_alicia','de','a'];
@@ -847,6 +948,9 @@ function demoData(){
   if(mo>0)add({concepto:'Fibra y móviles',importe:48,categoria:'Internet y móvil',pagador:'alicia',fijo_id:fI,fecha:d(mo,12)},mo);
   for(const x of['ivan','alicia'])S.gastos.push(norm({id:uuid(),tipo:'aporte',de:x,concepto:'Aportación al bote',importe:500,fecha:d(mo,1),creado:new Date(now-mo*30*864e5-4e8).toISOString()}));
  }
+ S.aho={mensual:300,meta:5000,nombre:'Colchón',desde:mkOf(addM(now,-8))};
+ for(let mo=1;mo<=8;mo++)if(mo!==3)S.gastos.push(norm({id:uuid(),tipo:'ahorro',concepto:'Ahorro',importe:mo===5?250:300,fecha:d(mo-1,1),nota:mkOf(addM(now,-mo)),creado:new Date(now-mo*30*864e5).toISOString()}));
+ S.gastos.push(norm({id:uuid(),tipo:'gasto',concepto:'Comunidad',importe:65,categoria:'Comunidad',pagador:'ivan',pct_ivan:50,fijo_id:fC,fecha:ymd(new Date(now.getFullYear(),now.getMonth()+1,0)),creado:new Date().toISOString()}));
  S.pres={'Súper':300,'Restaurantes y delivery':90,'Alquiler o hipoteca':950,'Comunidad':65,'Luz':65,'Internet y móvil':48,'Mascotas':40,'Ocio y planes':30};
  S.miembros=[{user_id:'u-i',persona:'ivan'},{user_id:'u-a',persona:'alicia'}];S.user={id:'u-i',email:''};S.me='ivan';
 }

@@ -33,3 +33,9 @@ Si una versión nueva necesita cambios en la base de datos, basta con volver a e
 - **Saldar a 0**: apunta el Bizum por lo que se debe y el saldo queda a 0. **Deshacer** lo vuelve a dejar como estaba.
 - **Otro importe**: para pagos parciales.
 - **Empezar de cero**: pone el saldo a 0 sin apuntar ningún pago (si lo arreglasteis por otro lado). También se puede deshacer. Los gastos y las gráficas no cambian.
+
+## Gastos con fecha futura
+Si apuntas un gasto con fecha posterior a hoy (p. ej. la comunidad del día 30), sale como «programado» y no cuenta en el saldo entre vosotros hasta ese día.
+
+## Ahorro
+Poned cuánto queréis ahorrar al mes (y una meta si queréis). Al acabar el mes pasáis el dinero a la cuenta de ahorro y pulsáis **Marcar transferido**. Los meses sin marcar salen en rojo como pendientes; se marcan tocándolos. El ahorro no cuenta como gasto ni cambia el saldo entre vosotros.
