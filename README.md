@@ -1,0 +1,27 @@
+# Gastos de casa · Iván y Alicia
+
+App web para apuntar los gastos compartidos de casa. Cada uno entra con su usuario y los datos se guardan en Supabase.
+
+Archivos:
+- `index.html`: la app.
+- `config.js`: aquí van la URL y la clave pública de Supabase.
+- `schema.sql`: crea las tablas y la seguridad en Supabase (se ejecuta una vez).
+
+## 1. Supabase (5 minutos)
+1. Entra en https://supabase.com, crea una cuenta y pulsa **New project**. Nombre: `gastos-casa`. Región: West EU. Apunta la contraseña de la base de datos en un sitio seguro (la app no la necesita).
+2. Cuando termine de crearse: menú izquierdo **SQL Editor** > **New query**. Pega todo `schema.sql` y pulsa **Run**. Tiene que decir "Success".
+3. **Project Settings > API**: copia **Project URL** y la clave **anon public**. Pégalas en `config.js`.
+4. **Authentication > URL Configuration**: en **Site URL** pon la dirección de GitHub Pages (paso 2, p. ej. `https://burningtheicestudio.github.io/gastos-casa/`) y añádela también en **Redirect URLs**.
+5. Opcional: en **Authentication > Providers > Email** puedes desactivar "Confirm email" para no tener que confirmar el correo al crear la cuenta.
+
+## 2. GitHub Pages
+1. Crea un repositorio nuevo, por ejemplo `gastos-casa` (puede ser privado si tu plan de GitHub lo permite con Pages; si no, público: los datos no están en el repo, están en Supabase y protegidos por login).
+2. Sube `index.html` y `config.js` (y si quieres este README y `schema.sql`).
+3. **Settings > Pages**: Source "Deploy from a branch", rama `main`, carpeta `/ (root)`. En un minuto tendrás la dirección.
+
+## 3. Primer uso
+1. Abre la dirección, pulsa **Crear cuenta** con tu email y una contraseña, y elige **Soy Iván**.
+2. Alicia hace lo mismo desde su móvil y elige **Soy Alicia**.
+3. Solo existen esas dos plazas: nadie más puede ver ni tocar los datos.
+
+En el iPhone: abre la web en Safari > Compartir > **Añadir a pantalla de inicio** y queda como una app.
