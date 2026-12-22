@@ -39,3 +39,9 @@ Si apuntas un gasto con fecha posterior a hoy (p. ej. la comunidad del día 30),
 
 ## Ahorro
 Poned cuánto queréis ahorrar al mes (y una meta si queréis). Al acabar el mes pasáis el dinero a la cuenta de ahorro y pulsáis **Marcar transferido**. Los meses sin marcar salen en rojo como pendientes; se marcan tocándolos. El ahorro no cuenta como gasto ni cambia el saldo entre vosotros.
+
+## Sin cobertura
+Los cambios se guardan en el móvil y se suben solos al volver la conexión. `sw.js` guarda la app para que abra al instante; cuando hay una versión nueva, llega sola.
+
+## Si la app pide un permiso de Supabase
+Desde 2026 Supabase no da permiso automático a las tablas nuevas. `schema.sql` ya lo incluye: ejecútalo entero una vez (SQL Editor > Run). La propia app tiene un botón para copiarlo.

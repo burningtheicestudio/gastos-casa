@@ -101,6 +101,13 @@ drop policy if exists "ajustes de la casa" on public.ajustes;
 create policy "ajustes de la casa" on public.ajustes for all to authenticated
   using (public.es_miembro()) with check (public.es_miembro());
 
+-- 5b. Permisos de acceso desde la app. Supabase ya no los da solos a las tablas nuevas:
+-- sin esto sale "permission denied for table ...". Qué filas ve cada uno lo deciden las reglas de arriba.
+grant usage on schema public to authenticated;
+grant select, insert on public.miembros to authenticated;
+grant select, insert, update, delete on public.gastos, public.fijos, public.presupuesto, public.ajustes to authenticated;
+grant execute on function public.es_miembro() to authenticated;
+
 -- 6. Tiempo real: lo que apunta uno le aparece al otro al momento
 do $$ begin
   begin alter publication supabase_realtime add table public.gastos; exception when duplicate_object then null; end;
@@ -108,3 +115,6 @@ do $$ begin
   begin alter publication supabase_realtime add table public.presupuesto; exception when duplicate_object then null; end;
   begin alter publication supabase_realtime add table public.ajustes; exception when duplicate_object then null; end;
 end $$;
+
+-- 7. Que la API se entere de los cambios al momento
+notify pgrst, 'reload schema';
