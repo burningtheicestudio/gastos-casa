@@ -5,6 +5,8 @@ App web para apuntar los gastos compartidos de casa. Cada uno entra con su usuar
 Archivos:
 - `index.html`: la app.
 - `config.js`: aquí van la URL y la clave pública de Supabase.
+- `supabase-2.120.0.js` y `geist.woff2`: la librería de Supabase (licencia MIT) y la tipografía Geist (licencia SIL OFL 1.1, © The Geist Project Authors). Van aquí para que la app abra sin esperar a otros servidores.
+- `sw.js`: hace que abra al instante y sin cobertura.
 - `schema.sql`: crea las tablas y la seguridad en Supabase (se ejecuta una vez).
 
 ## 1. Supabase (5 minutos)
@@ -44,7 +46,7 @@ La previsión suma lo apuntado, los fijos que faltan y lo que soléis gastar en 
 Podéis tener varias metas (viaje, colchón...), cada una con su cantidad al mes. Al acabar el mes pasáis el dinero y pulsáis **Marcar transferido**. El ahorro no cuenta como gasto ni cambia el saldo entre vosotros.
 
 ## Sin cobertura
-Los cambios se guardan en el móvil y se suben solos al volver la conexión. `sw.js` guarda la app para que abra al instante; cuando hay una versión nueva, llega sola.
+Los cambios se guardan en el móvil y se suben solos al volver la conexión. `sw.js` guarda la app para que abra al instante; cuando hay una versión nueva, se descarga por detrás y la app se actualiza sola o avisa con un botón «Actualizar».
 
 ## Si la app pide un permiso de Supabase
 Desde 2026 Supabase no da permiso automático a las tablas nuevas. `schema.sql` ya lo incluye: ejecútalo entero una vez (SQL Editor > Run). La propia app tiene un botón para copiarlo.

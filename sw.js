@@ -1,23 +1,35 @@
-// Guarda la app en el móvil para que abra al instante y también sin cobertura.
-// La app propia se pide siempre primero a la red, así que las versiones nuevas llegan solas.
-const C='casa-1';
-const LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(['./','config.js','manifest.webmanifest','icon-192.png','icon-512.png','schema.sql',LIB].map(u=>c.add(u).catch(()=>{})))))});
+// Guarda la app en el móvil: abre al instante, también sin cobertura, y se actualiza por detrás.
+const C='casa-2',FIJOS=['supabase-2.120.0.js','geist.woff2'];
+const PROPIOS=['./','config.js','manifest.webmanifest','icon-192.png','icon-512.png','schema.sql',...FIJOS];
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(PROPIOS.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x.startsWith('casa-')).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+
+// Pide la app a la red y, si ha cambiado, la guarda y avisa a la que esté abierta.
+let mirando=null;
+const mira=()=>mirando||=(async()=>{
+ const c=await caches.open(C),x=await fetch('./',{cache:'no-cache'});if(!x.ok)return x;
+ const vieja=await c.match('./'),a=vieja&&await vieja.text(),b=await x.clone().text();
+ await c.put('./',x.clone());
+ if(a&&a!==b)for(const w of await self.clients.matchAll({type:'window'}))w.postMessage('nueva');
+ return x})().finally(()=>{mirando=null});
+
+self.addEventListener('message',e=>{if(e.data==='mira')e.waitUntil(mira().catch(()=>{}))});
 self.addEventListener('fetch',e=>{
  const r=e.request,u=new URL(r.url);
- if(r.method!=='GET')return;
- if(u.origin===location.origin){
-  const clave=r.mode==='navigate'?'./':r;
-  e.respondWith((async()=>{
-   const c=await caches.open(C),red=fetch(r.mode==='navigate'?u.pathname:r,{cache:'no-cache'}).then(x=>{if(x.ok)c.put(clave,x.clone());return x});
-   red.catch(()=>{});
-   const guardada=await c.match(clave);
-   if(!guardada)return red;
-   return Promise.race([red.catch(()=>guardada),new Promise(k=>setTimeout(()=>k(guardada),2500))]);
-  })());
- }else if(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/.test(u.host)){
-  e.respondWith(caches.open(C).then(async c=>await c.match(r.url)||fetch(r).then(x=>{if(x.ok||x.type==='opaque')c.put(r.url,x.clone());return x})));
+ if(r.method!=='GET'||u.origin!==location.origin)return;
+ const nombre=u.pathname.split('/').pop();
+ if(r.mode==='navigate'){ // la guardada al momento; la red, por detrás
+  const red=new Promise(k=>setTimeout(k,1200)).then(mira); // un respiro, para que la app esté ya escuchando
+  e.waitUntil(red.catch(()=>{}));
+  e.respondWith(caches.open(C).then(async c=>await c.match('./')||mira()));
+ }else if(FIJOS.includes(nombre)){
+  e.respondWith(caches.open(C).then(async c=>await c.match(r)||fetch(r).then(x=>{if(x.ok)c.put(r,x.clone());return x})));
+ }else if(/\.(sql|ts)$/.test(nombre)){ // código para copiar: siempre el último
+  e.respondWith(fetch(r,{cache:'no-cache'}).then(x=>{if(x.ok){const y=x.clone();caches.open(C).then(c=>c.put(r,y))}return x}).catch(async()=>await caches.match(r)||Response.error()));
+ }else{
+  const red=fetch(r,{cache:'no-cache'}).then(async x=>{if(x.ok){const y=x.clone();await(await caches.open(C)).put(r,y)}return x});
+  e.waitUntil(red.catch(()=>{}));
+  e.respondWith(caches.open(C).then(async c=>await c.match(r)||red));
  }
 });
 
