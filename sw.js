@@ -20,3 +20,7 @@ self.addEventListener('fetch',e=>{
   e.respondWith(caches.open(C).then(async c=>await c.match(r.url)||fetch(r).then(x=>{if(x.ok||x.type==='opaque')c.put(r.url,x.clone());return x})));
  }
 });
+
+self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(x){}
+ e.waitUntil(self.registration.showNotification(d.t||'Gastos de casa',{body:d.b||'',icon:'icon-192.png',badge:'icon-192.png',tag:d.tag}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>l.length?l[0].focus():self.clients.openWindow('./')))});

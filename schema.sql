@@ -44,6 +44,9 @@ create index if not exists gastos_fecha_idx on public.gastos (fecha desc);
 alter table public.gastos drop constraint if exists gastos_tipo_check;
 alter table public.gastos add constraint gastos_tipo_check check (tipo in ('gasto','pago','aporte','ahorro'));
 
+-- 2c. Foto del ticket (ruta dentro del almacén privado "tickets")
+alter table public.gastos add column if not exists foto text;
+
 -- 3. Gastos fijos que se repiten cada mes
 create table if not exists public.fijos (
   id uuid primary key default gen_random_uuid(),
@@ -69,6 +72,27 @@ create table if not exists public.ajustes (
   valor jsonb,
   editado timestamptz not null default now()
 );
+
+-- 4c. Móviles que reciben avisos, y claves internas que solo puede leer la función "avisos"
+create table if not exists public.suscripciones (
+  endpoint text primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  persona text not null check (persona in ('ivan','alicia')),
+  p256dh text not null,
+  auth text not null,
+  creado timestamptz not null default now()
+);
+create table if not exists public.interno (
+  clave text primary key,
+  valor text not null
+);
+insert into public.interno (clave, valor)
+  values ('cron', gen_random_uuid()::text || gen_random_uuid()::text) on conflict (clave) do nothing;
+alter table public.suscripciones enable row level security;
+alter table public.interno enable row level security;
+drop policy if exists "mis moviles" on public.suscripciones;
+create policy "mis moviles" on public.suscripciones for all to authenticated
+  using (user_id = auth.uid() and public.es_miembro()) with check (user_id = auth.uid() and public.es_miembro());
 
 -- 5. Seguridad: solo vosotros dos veis y tocáis los datos
 alter table public.miembros enable row level security;
@@ -107,6 +131,11 @@ grant usage on schema public to authenticated;
 grant select, insert on public.miembros to authenticated;
 grant select, insert, update, delete on public.gastos, public.fijos, public.presupuesto, public.ajustes to authenticated;
 grant execute on function public.es_miembro() to authenticated;
+grant select, insert, update, delete on public.suscripciones to authenticated;
+revoke all on public.interno from anon, authenticated;
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.miembros, public.gastos, public.fijos, public.presupuesto,
+  public.ajustes, public.suscripciones, public.interno to service_role;
 
 -- 6. Tiempo real: lo que apunta uno le aparece al otro al momento
 do $$ begin
@@ -114,6 +143,32 @@ do $$ begin
   begin alter publication supabase_realtime add table public.fijos; exception when duplicate_object then null; end;
   begin alter publication supabase_realtime add table public.presupuesto; exception when duplicate_object then null; end;
   begin alter publication supabase_realtime add table public.ajustes; exception when duplicate_object then null; end;
+end $$;
+
+-- 6b. Almacén privado para las fotos de los tickets: solo lo abrís vosotros dos
+do $$ begin
+  insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+    values ('tickets', 'tickets', false, 5242880, array['image/jpeg'])
+    on conflict (id) do update set public = false;
+  drop policy if exists "tickets de la casa" on storage.objects;
+  create policy "tickets de la casa" on storage.objects for all to authenticated
+    using (bucket_id = 'tickets' and public.es_miembro())
+    with check (bucket_id = 'tickets' and public.es_miembro());
+exception when others then raise warning 'Fotos sin configurar: %', sqlerrm;
+end $$;
+
+-- 6c. Avisos diarios (hacia las 9-10 de la mañana): llama a la función "avisos"
+do $$ begin
+  create extension if not exists pg_net;
+  create extension if not exists pg_cron;
+  perform cron.schedule('avisos-diarios', '0 8 * * *', $job$
+    select net.http_post(
+      url := 'https://swdmavsecqsgjcfbfltu.supabase.co/functions/v1/avisos',
+      headers := jsonb_build_object('Content-Type', 'application/json',
+        'x-clave', (select valor from public.interno where clave = 'cron')),
+      body := '{"tipo":"diario"}'::jsonb);
+  $job$);
+exception when others then raise warning 'Avisos diarios sin configurar: %', sqlerrm;
 end $$;
 
 -- 7. Que la API se entere de los cambios al momento

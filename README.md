@@ -38,10 +38,22 @@ Si una versión nueva necesita cambios en la base de datos, basta con volver a e
 Si apuntas un gasto con fecha posterior a hoy (p. ej. la comunidad del día 30), sale como «programado» y no cuenta en el saldo entre vosotros hasta ese día.
 
 ## Ahorro
-Poned cuánto queréis ahorrar al mes (y una meta si queréis). Al acabar el mes pasáis el dinero a la cuenta de ahorro y pulsáis **Marcar transferido**. Los meses sin marcar salen en rojo como pendientes; se marcan tocándolos. El ahorro no cuenta como gasto ni cambia el saldo entre vosotros.
+Podéis tener varias metas (viaje, colchón...), cada una con su cantidad al mes. Al acabar el mes pasáis el dinero y pulsáis **Marcar transferido**. El ahorro no cuenta como gasto ni cambia el saldo entre vosotros.
 
 ## Sin cobertura
 Los cambios se guardan en el móvil y se suben solos al volver la conexión. `sw.js` guarda la app para que abra al instante; cuando hay una versión nueva, llega sola.
 
 ## Si la app pide un permiso de Supabase
 Desde 2026 Supabase no da permiso automático a las tablas nuevas. `schema.sql` ya lo incluye: ejecútalo entero una vez (SQL Editor > Run). La propia app tiene un botón para copiarlo.
+
+## Gastos fijos
+Se apuntan solos cada mes la primera vez que uno de los dos abre la app. Se puede quitar en Ajustes.
+
+## Fotos de los tickets
+Van a un almacén privado de Supabase llamado `tickets`, que crea `schema.sql`. Solo las veis vosotros dos.
+
+## Avisos en el móvil (una sola vez)
+1. Ejecuta `schema.sql` entero en Supabase.
+2. En Supabase > Edge Functions > Deploy a new function > Via Editor: nombre `avisos`, pega `avisos.ts` y despliega.
+3. En los ajustes de esa función, desactiva "Verify JWT" (la función ya comprueba quién llama).
+4. Cada uno, en su móvil: Ajustes > Activar avisos. En iPhone, con la app abierta desde la pantalla de inicio.
