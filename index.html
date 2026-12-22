@@ -222,6 +222,7 @@ dialog::backdrop{background:rgb(10 10 10/.45)}
 <!-- APP -->
 <div class="app" id="vApp" hidden>
  <div class="demo" id="demoBar" hidden>Modo demo · datos de ejemplo · nada se guarda</div>
+ <div class="demo" id="dbBar" hidden style="border-color:var(--red);color:var(--red)">FALTA ACTUALIZAR LA BASE DE DATOS · ABRE SUPABASE › SQL EDITOR › NEW QUERY, PEGA TODO SCHEMA.SQL Y PULSA RUN. NO SE BORRA NADA.</div>
  <header class="top">
   <div class="logo"><svg viewBox="0 0 28 22" aria-hidden="true"><path d="M2 20V9l7-6 7 6v11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 20V12l6-5 6 5v8" fill="currentColor"/></svg><span id="hiName">Casa</span></div>
   <div class="mes">
@@ -509,6 +510,7 @@ const api={
   const[g,f,p,m,a]=await Promise.all([sb.from('gastos').select('*').order('fecha',{ascending:false}).limit(20000),sb.from('fijos').select('*'),sb.from('presupuesto').select('*'),sb.from('miembros').select('*'),sb.from('ajustes').select('*')]);
   if(g.error){toast('No se pudieron cargar los gastos');return false}
   S.gastos=g.data.map(norm);S.fijos=(f.data||[]).map(norm);S.pres=Object.fromEntries((p.data||[]).map(r=>[r.categoria,Number(r.importe)]));S.miembros=m.data||[];
+  $('dbBar').hidden=!a.error;
   S.corte=(a.data||[]).find(r=>r.clave==='corte')?.valor||null;S.aho=(a.data||[]).find(r=>r.clave==='ahorro')?.valor||null;
   for(const{t,id,row}of pending.values())applyLocal(t,id,row);
   return true;
@@ -521,7 +523,7 @@ const api={
   const key=t+row.id;pending.set(key,{t,id:row.id,row});
   const payload={...raw};if(!prev&&!payload.creado)payload.creado=row.creado;
   const{error}=await sb.from(t).upsert(payload);pending.delete(key);
-  if(error){applyLocal(t,row.id,prev?{...prev}:null);render();toast('No se pudo guardar: '+error.message);return false}
+  if(error){applyLocal(t,row.id,prev?{...prev}:null);render();if(/check constraint|ajustes|schema cache/i.test(error.message)){$('dbBar').hidden=false;toast('Falta actualizar la base de datos (mira el aviso de arriba)')}else toast('No se pudo guardar: '+error.message);return false}
   return true;
  },
  async del(t,id){
@@ -543,7 +545,7 @@ const api={
   const old=S[k];S[k]=v;render();
   if(DEMO)return true;
   const{error}=await sb.from('ajustes').upsert({clave,valor:v,editado:new Date().toISOString()});
-  if(error){S[k]=old;render();toast(/ajustes/.test(error.message)?'Falta actualizar la base de datos: ejecuta otra vez schema.sql en Supabase':'No se pudo guardar');return false}return true;
+  if(error){S[k]=old;render();if(/ajustes|schema cache/i.test(error.message))$('dbBar').hidden=false;toast(/ajustes/.test(error.message)?'Falta actualizar la base de datos: ejecuta otra vez schema.sql en Supabase':'No se pudo guardar');return false}return true;
  }
 };
 
