@@ -1,4 +1,4 @@
-// Función "avisos" de Supabase: manda las notificaciones al móvil.
+// Función "avisos" de Supabase: manda las notificaciones al móvil y recibe los gastos de Siri y Apple Pay.
 // Se pega tal cual en Supabase > Edge Functions, con el nombre  avisos  y "Verify JWT" desactivado:
 // la propia función comprueba quién llama.
 const env = (k) => Deno.env.get(k) || "";
@@ -8,7 +8,7 @@ try { KEY = JSON.parse(env("SUPABASE_SECRET_KEYS")).default || KEY; } catch { /*
 const APP = "https://burningtheicestudio.github.io/gastos-casa/";
 const NOMBRE = { ivan: "Iván", alicia: "Alicia" };
 const otro = (p) => (p === "ivan" ? "alicia" : "ivan");
-const euros = (n) => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Number(n));
+const euros = (n) => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", useGrouping: "always" }).format(Number(n));
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -128,9 +128,56 @@ async function diario() {
   return n;
 }
 
+/* ---- apuntar desde un atajo del iPhone ---- */
+const plano = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const PISTAS = [[/uber ?eats|glovo|just ?eat|cena|comida|restaur|burger|pizza|sushi|tapas/, "Restaurantes y delivery"], [/mercadona|carrefour|lidl|aldi|ahorra|consum|alcampo|eroski|super|fruta|verdura|carnicer|pescad|\bdia\b/, "Súper"], [/cafe|desayun|panader/, "Cafés y desayunos"], [/alquiler|hipoteca/, "Alquiler o hipoteca"], [/comunidad/, "Comunidad"], [/seguro/, "Seguros"], [/\bluz\b|iberdrola|endesa|electric/, "Luz"], [/\bagua\b|canal de isabel/, "Agua"], [/\bgas\b|naturgy/, "Gas"], [/fibra|internet|movil|\bdigi\b|movistar|vodafone|orange/, "Internet y móvil"], [/ikea|leroy|mueble/, "Muebles y arreglos"], [/limpi|detergente|papel/, "Hogar y limpieza"], [/gasolina|metro|taxi|cabify|\buber\b|parking|peaje/, "Transporte"], [/pienso|arena|veterin|\bgat[oa]s?\b/, "Mascotas"], [/farmacia|medic|dentista/, "Salud y farmacia"], [/cine|concierto|entradas|teatro|museo/, "Ocio y planes"], [/hotel|vuelo|airbnb|renfe|\btren\b/, "Viajes"], [/netflix|spotify|\bhbo\b|disney|filmin/, "Suscripciones"], [/regalo|cumple/, "Regalos"]];
+function cifra(v) { // "12,50 €", "€12.50", "1.250,00", 12.5
+  let t = String(v ?? "").replace(/[^\d.,]/g, "");
+  const c = t.lastIndexOf(","), p = t.lastIndexOf(".");
+  if (c >= 0 && p >= 0) t = c > p ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
+  else if (c >= 0) t = t.replace(",", ".");
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+  return Math.round(parseFloat(t) * 100) / 100;
+}
+function entiende(texto) { // "12 euros con 50 de súper"
+  const t = String(texto || "").replace(/\s+/g, " ").trim();
+  const m = t.match(/(\d[\d.,]*)\s*(?:€|euros?\b|eur\b)?(?:\s*con\s+(\d{1,2})(?:\s*c[ée]ntimos?)?(?!\d))?/i);
+  if (!m) return null;
+  const importe = Math.round((cifra(m[1].replace(/[.,]+$/, "")) + (m[2] ? Number(m[2]) / 100 : 0)) * 100) / 100;
+  let c = (t.slice(0, m.index) + " " + t.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim();
+  for (let i = 0; i < 4; i++) c = c.replace(/^(?:apunta(?:me)?|gasto|he gastado|he pagado|pon|de|del|en|por|para|el|la|los|las)\s+/i, "").replace(/\s+(?:de|del|en|por|para)$/i, "");
+  c = c.replace(/^[\s.,·-]+|[\s.,·-]+$/g, "").slice(0, 80);
+  return { importe, concepto: c ? c[0].toUpperCase() + c.slice(1) : "Gasto" };
+}
+async function atajo(req, url) {
+  const dice = (t, s = 200) => new Response(t, { status: s, headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8" } });
+  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", te.encode(url.searchParams.get("k") || "")));
+  const hash = [...h].map((x) => x.toString(16).padStart(2, "0")).join("");
+  const a = (await db(`atajos?hash=eq.${hash}`))[0];
+  if (!a) return dice("Este atajo ya no vale. Prepara uno nuevo en Ajustes.", 401);
+  const crudo = await req.text();
+  let b = {};
+  try { b = JSON.parse(crudo); } catch { b = Object.fromEntries(new URLSearchParams(crudo)); }
+  const g = b.texto ? entiende(b.texto) : { importe: cifra(b.importe), concepto: String(b.concepto || b.comercio || "").trim().slice(0, 80) || "Pago" };
+  if (!g || !(g.importe > 0) || g.importe > 99999) return dice("No he entendido el importe. Di, por ejemplo: 12 euros de súper.");
+  if (url.searchParams.get("r")) {
+    await db("bandeja", { method: "POST", body: JSON.stringify({ user_id: a.user_id, concepto: g.concepto, importe: g.importe, fecha: madrid() }) });
+    await avisar(a.persona, `${g.concepto} · ${euros(g.importe)}`, "¿Es un gasto de casa? Ábrelo para decidir", "bandeja").catch(() => 0);
+    return dice(`${g.concepto}, ${euros(g.importe)}: por revisar en la app.`);
+  }
+  const igual = await db(`gastos?tipo=eq.gasto&concepto=ilike.${encodeURIComponent(g.concepto.replace(/[%_*\\]/g, " "))}&order=fecha.desc&limit=1&select=concepto,categoria,pct_ivan`);
+  const p = plano(g.concepto), categoria = igual[0]?.categoria || PISTAS.find(([r]) => r.test(p))?.[1] || "Otros";
+  const id = crypto.randomUUID();
+  await db("gastos", { method: "POST", body: JSON.stringify({ id, tipo: "gasto", concepto: igual[0]?.concepto || g.concepto, importe: g.importe, fecha: madrid(), categoria, pagador: a.persona, pct_ivan: igual[0]?.pct_ivan ?? 50, creado_por: a.user_id }) });
+  await nuevo([id], a.user_id, a.persona).catch(() => 0);
+  return dice(`Apuntado: ${igual[0]?.concepto || g.concepto}, ${euros(g.importe)}, en ${categoria}.`);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
+    const url = new URL(req.url);
+    if (url.searchParams.has("k")) return await atajo(req, url);
     const b = await req.json().catch(() => ({}));
     if (b.tipo === "diario") {
       const c = await db("interno?clave=eq.cron&select=valor");

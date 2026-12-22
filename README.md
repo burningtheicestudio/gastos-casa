@@ -37,6 +37,9 @@ Si una versión nueva necesita cambios en la base de datos, basta con volver a e
 ## Gastos con fecha futura
 Si apuntas un gasto con fecha posterior a hoy (p. ej. la comunidad del día 30), sale como «programado» y no cuenta en el saldo entre vosotros hasta ese día.
 
+## Previsión y consejos
+La previsión suma lo apuntado, los fijos que faltan y lo que soléis gastar en los días que quedan. Los consejos para ahorrar salen de vuestros propios gastos, con cuentas hechas en el móvil: no se manda nada a ninguna IA ni a terceros. Aparecen a partir de 3 semanas de gastos apuntados.
+
 ## Ahorro
 Podéis tener varias metas (viaje, colchón...), cada una con su cantidad al mes. Al acabar el mes pasáis el dinero y pulsáis **Marcar transferido**. El ahorro no cuenta como gasto ni cambia el saldo entre vosotros.
 
@@ -57,3 +60,12 @@ Van a un almacén privado de Supabase llamado `tickets`, que crea `schema.sql`. 
 2. En Supabase > Edge Functions > Deploy a new function > Via Editor: nombre `avisos`, pega `avisos.ts` y despliega.
 3. En los ajustes de esa función, desactiva "Verify JWT" (la función ya comprueba quién llama).
 4. Cada uno, en su móvil: Ajustes > Activar avisos. En iPhone, con la app abierta desde la pantalla de inicio.
+
+## Apuntar con Siri o Apple Pay
+1. Ejecuta `schema.sql` entero y vuelve a pegar `avisos.ts` en la función `avisos` (Edge Functions > avisos > Code > Deploy). "Verify JWT" sigue desactivado.
+2. Cada uno, en su iPhone: Ajustes > Apuntar sin abrir la app > **Preparar en este iPhone**, y seguir los pasos.
+
+Con Apple Pay solo llegan el importe y el nombre del comercio, nunca datos de la tarjeta. Cada uno ve únicamente sus pagos hasta que dice que eran de casa. La dirección que se pega en Atajos es como una llave: no la compartáis. Si se escapa, se anula en Ajustes.
+
+## Bloqueo con Face ID
+Se activa en Ajustes, en cada móvil. Es un candado de pantalla: la seguridad de los datos sigue siendo vuestro usuario y contraseña.

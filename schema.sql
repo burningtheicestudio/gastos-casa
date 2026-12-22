@@ -94,6 +94,31 @@ drop policy if exists "mis moviles" on public.suscripciones;
 create policy "mis moviles" on public.suscripciones for all to authenticated
   using (user_id = auth.uid() and public.es_miembro()) with check (user_id = auth.uid() and public.es_miembro());
 
+-- 4d. Apuntar sin abrir la app (Siri y Apple Pay)
+-- atajos: la clave de cada móvil, guardada solo como huella. bandeja: pagos por revisar, que solo ve quien pagó.
+create table if not exists public.atajos (
+  user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  persona text not null check (persona in ('ivan','alicia')),
+  hash text not null unique,
+  creado timestamptz not null default now()
+);
+create table if not exists public.bandeja (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  concepto text not null,
+  importe numeric(10,2) not null check (importe > 0),
+  fecha date not null default current_date,
+  creado timestamptz not null default now()
+);
+alter table public.atajos enable row level security;
+alter table public.bandeja enable row level security;
+drop policy if exists "mi atajo" on public.atajos;
+create policy "mi atajo" on public.atajos for all to authenticated
+  using (user_id = auth.uid() and public.es_miembro()) with check (user_id = auth.uid() and public.es_miembro());
+drop policy if exists "mi bandeja" on public.bandeja;
+create policy "mi bandeja" on public.bandeja for all to authenticated
+  using (user_id = auth.uid() and public.es_miembro()) with check (user_id = auth.uid() and public.es_miembro());
+
 -- 5. Seguridad: solo vosotros dos veis y tocáis los datos
 alter table public.miembros enable row level security;
 alter table public.gastos enable row level security;
@@ -131,17 +156,18 @@ grant usage on schema public to authenticated;
 grant select, insert on public.miembros to authenticated;
 grant select, insert, update, delete on public.gastos, public.fijos, public.presupuesto, public.ajustes to authenticated;
 grant execute on function public.es_miembro() to authenticated;
-grant select, insert, update, delete on public.suscripciones to authenticated;
+grant select, insert, update, delete on public.suscripciones, public.atajos, public.bandeja to authenticated;
 revoke all on public.interno from anon, authenticated;
 grant usage on schema public to service_role;
 grant select, insert, update, delete on public.miembros, public.gastos, public.fijos, public.presupuesto,
-  public.ajustes, public.suscripciones, public.interno to service_role;
+  public.ajustes, public.suscripciones, public.interno, public.atajos, public.bandeja to service_role;
 
 -- 6. Tiempo real: lo que apunta uno le aparece al otro al momento
 do $$ begin
   begin alter publication supabase_realtime add table public.gastos; exception when duplicate_object then null; end;
   begin alter publication supabase_realtime add table public.fijos; exception when duplicate_object then null; end;
   begin alter publication supabase_realtime add table public.presupuesto; exception when duplicate_object then null; end;
+  begin alter publication supabase_realtime add table public.bandeja; exception when duplicate_object then null; end;
   begin alter publication supabase_realtime add table public.ajustes; exception when duplicate_object then null; end;
 end $$;
 
